@@ -1,0 +1,1332 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="tool">
+  <meta name="design-style" content="carbon">
+  <title>創意與創造 — 個人平時加分查詢系統</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@300;400;500;600&family=IBM+Plex+Sans:wght@300;400;500;600&family=Noto+Sans+TC:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Carbon) */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      /* Ink */
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      /* Rules */
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      /* Accents */
+      --primary: #0f62fe;
+      --primary-hover: #0043ce;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      /* Semantic */
+      --positive: #198038;
+      --warning: #b28600;
+      --focus: #0f62fe;
+
+      /* Fonts */
+      --font-headline: 'Noto Sans TC', 'IBM Plex Sans', sans-serif;
+      --font-body: 'Noto Sans TC', 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', 'Noto Sans TC', monospace;
+
+      /* Shape */
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      /* Style effects */
+      --shadow-1: 0 2px 6px rgba(0, 0, 0, 0.1);
+      --shadow-2: 0 4px 12px rgba(0, 0, 0, 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+      --state-bar-width: 3px;
+
+      /* Type scale (Focused Tool) */
+      --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.25rem);
+      --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+      --subhead-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+      --label-size: 0.75rem;
+      --key-figure-size: clamp(2rem, 1.6rem + 1.5vw, 2.75rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+
+      /* Control sizing */
+      --control-height: 2.75rem; /* 44px minimum touch target */
+      --border-focus: 2px solid var(--focus);
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      font-size: inherit;
+    }
+
+    :focus-visible {
+      outline: var(--border-focus);
+      outline-offset: 2px;
+    }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      padding: var(--space-lg);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Header */
+    .site-header {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-lg);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-sm);
+    }
+
+    .meta-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm) var(--space-md);
+    }
+
+    .label-mono {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      letter-spacing: 0.04em;
+    }
+
+    .label-ascii {
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .tag-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      height: 1.5rem;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      font-size: var(--label-size);
+      font-weight: 500;
+      white-space: nowrap;
+    }
+
+    .tag-neutral {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .headline {
+      margin: 0;
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 300;
+      line-height: 1.2;
+      color: var(--on-surface);
+    }
+    .headline strong {
+      font-weight: 600;
+    }
+
+    .header-subtitle {
+      margin: 0;
+      max-width: 65ch;
+      color: var(--on-surface-variant);
+      font-size: var(--body-size);
+    }
+
+    /* Search Panel (Carbon Gray 10 Layer) */
+    .layer {
+      background-color: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-lg);
+    }
+    .layer .layer {
+      background-color: var(--surface-container-high);
+    }
+
+    .search-panel {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .search-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto auto;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .field-label {
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      display: flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .text-input {
+      width: 100%;
+      height: var(--control-height);
+      background-color: var(--background);
+      color: var(--on-surface);
+      border: 0;
+      border-bottom: var(--field-rule);
+      border-radius: 0;
+      padding: 0 var(--space-md);
+      font-family: var(--font-label);
+      font-size: var(--subhead-size);
+      letter-spacing: 0.04em;
+      transition: background-color var(--dur-micro) var(--ease-out), box-shadow var(--dur-micro) var(--ease-out);
+    }
+
+    .text-input::placeholder {
+      color: var(--secondary);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      letter-spacing: 0;
+    }
+
+    .text-input:hover {
+      background-color: var(--background);
+    }
+
+    .text-input:focus-visible {
+      outline: var(--border-focus);
+      outline-offset: -2px;
+    }
+
+    .text-input.is-error {
+      border-bottom: 2px solid var(--error);
+    }
+
+    /* Buttons (Carbon) */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: var(--space-sm);
+      min-height: var(--control-height);
+      height: var(--control-height);
+      padding: 0 var(--space-xl) 0 var(--space-md);
+      border: 0;
+      border-radius: 0;
+      font-weight: 500;
+      font-size: var(--body-size);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary {
+      background-color: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+    .btn-primary:active {
+      background-color: var(--on-surface);
+    }
+
+    .btn-secondary {
+      background-color: transparent;
+      color: var(--primary);
+      box-shadow: inset 0 0 0 1px var(--primary);
+      padding: 0 var(--space-md);
+    }
+    .btn-secondary:hover {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-secondary:disabled {
+      color: var(--secondary);
+      box-shadow: inset 0 0 0 1px var(--outline-variant);
+      cursor: not-allowed;
+      background-color: transparent;
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      color: var(--primary);
+      padding: 0 var(--space-md);
+    }
+    .btn-ghost:hover {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    .btn-compact {
+      min-height: var(--control-height);
+      height: var(--control-height);
+      padding: 0 var(--space-md);
+      font-size: var(--label-size);
+    }
+
+    .search-helpers {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm) var(--space-md);
+      padding-top: var(--space-xs);
+      border-top: var(--rule);
+    }
+
+    /* Inline Notification Strip */
+    .notice-strip {
+      display: flex;
+      align-items: flex-start;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      background-color: var(--surface-container);
+      border-left: var(--state-bar-width) solid var(--primary);
+    }
+    .notice-strip.is-error {
+      border-left-color: var(--error);
+    }
+    .notice-strip.is-success {
+      border-left-color: var(--positive);
+    }
+    .notice-icon {
+      flex-shrink: 0;
+      margin-top: var(--space-xs);
+    }
+    .notice-strip.is-error .notice-icon { color: var(--error); }
+    .notice-strip.is-success .notice-icon { color: var(--positive); }
+    .notice-strip.is-info .notice-icon { color: var(--primary); }
+
+    .notice-title {
+      margin: 0;
+      font-weight: 600;
+      font-size: var(--body-size);
+      color: var(--on-surface);
+    }
+    .notice-desc {
+      margin: var(--space-xs) 0 0 0;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Results Container */
+    .result-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-lg);
+      animation: fadeSlideIn var(--dur-short) var(--ease-out);
+    }
+
+    @keyframes fadeSlideIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .is-hidden {
+      display: none !important;
+    }
+
+    /* Summary Grid (Asymmetric: Identity + Key KPIs) */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+
+    .identity-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-md);
+    }
+
+    .identity-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+    }
+
+    .student-name {
+      margin: var(--space-xs) 0 0 0;
+      font-family: var(--font-headline);
+      font-size: clamp(1.5rem, 1.25rem + 0.8vw, 2rem);
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--on-surface);
+    }
+
+    .identity-meta-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .meta-val {
+      font-family: var(--font-label);
+      font-size: var(--subhead-size);
+      font-weight: 500;
+      color: var(--on-surface);
+    }
+
+    .kpi-stack {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-md);
+    }
+
+    .kpi-tile {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: var(--space-sm);
+    }
+
+    .key-tile {
+      border-bottom: var(--indicator);
+    }
+
+    .key-value-row {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-xs);
+    }
+
+    .key-value {
+      font-family: var(--font-label);
+      font-size: var(--key-figure-size);
+      font-weight: 300;
+      line-height: 1.05;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .key-unit {
+      font-size: var(--body-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+
+    /* Breakdown Grid: Table */
+    .detail-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: var(--headline-size);
+      font-weight: 600;
+      line-height: 1.25;
+      color: var(--on-surface);
+    }
+
+    /* Breakdown Table (Carbon) */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: var(--body-size);
+    }
+
+    .carbon-table thead th {
+      background-color: var(--surface-container-high);
+      color: var(--on-surface);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      white-space: nowrap;
+    }
+
+    .carbon-table thead th.num,
+    .carbon-table tbody td.num,
+    .carbon-table tfoot td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .carbon-table tbody tr {
+      background-color: var(--background);
+      border-bottom: var(--rule);
+      transition: background-color var(--dur-micro) var(--ease-out);
+    }
+
+    .carbon-table tbody tr:nth-child(even) {
+      background-color: var(--surface-container);
+    }
+
+    .carbon-table tbody tr.is-selected {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+
+    .carbon-table tbody td {
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface);
+    }
+
+    .carbon-table tfoot td {
+      padding: var(--space-md);
+      background-color: var(--surface-container-high);
+      font-weight: 600;
+      border-top: 2px solid var(--on-surface);
+    }
+
+    .table-note {
+      margin: var(--space-md) 0 0 0;
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      line-height: 1.5;
+    }
+
+    /* Action Bar */
+    .action-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-md);
+      padding-top: var(--space-md);
+      border-top: var(--rule);
+    }
+
+    .action-btns {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    .copy-feedback {
+      font-size: var(--label-size);
+      color: var(--positive);
+      font-weight: 500;
+    }
+
+    /* Standby Overview (Initial state before lookup) */
+    .standby-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+
+    .guide-step {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+
+    .step-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Semester Calendar Strip (from PDF schedule context) */
+    .schedule-section {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-md);
+    }
+
+    .week-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+      gap: var(--space-xs);
+    }
+
+    .week-cell {
+      background-color: var(--surface-container);
+      padding: var(--space-sm);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      border-top: 2px solid var(--primary);
+    }
+
+    .week-cell.is-upcoming {
+      border-top-color: var(--outline);
+      opacity: 0.8;
+    }
+
+    .week-cell.is-holiday {
+      border-top-color: var(--warning);
+    }
+
+    .week-date {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+
+    .week-note {
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      line-height: 1.35;
+    }
+
+    /* Footer */
+    .site-footer {
+      border-top: var(--rule);
+      padding-top: var(--space-md);
+      padding-bottom: var(--space-xl);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: var(--space-sm) var(--space-lg);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Container queries for component adaptation */
+    .card-wrapper {
+      container-type: inline-size;
+    }
+
+    @container (max-width: 440px) {
+      .identity-meta-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    /* Mobile page breakpoint */
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-md);
+      }
+      .layer {
+        padding: var(--space-md);
+      }
+      .search-form {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .btn {
+        width: 100%;
+        justify-content: space-between;
+      }
+      .summary-grid,
+      .detail-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .identity-meta-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .week-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+    <!-- Header -->
+    <header class="site-header">
+      <div class="meta-strip">
+        <span class="label-mono label-ascii">115-1 ACADEMIC YEAR · WED 1–2</span>
+        <span class="tag-pill">統計區間：9/16 至 12/2</span>
+        <span class="tag-pill tag-neutral">單筆學號隱私查詢</span>
+      </div>
+      <h1 class="headline">創意與創造 <strong>個人平時加分查詢系統</strong></h1>
+      <p class="header-subtitle">
+        輸入個人學號即可查詢對應之班級、姓名、9/16 至 12/2 期間加分明細與目前總小計。為避免全班成績公開曝光，本系統僅供單筆學號精確查詢。
+      </p>
+    </header>
+
+    <!-- Search Input Panel -->
+    <section class="layer search-panel" aria-labelledby="search-section-label">
+      <form class="search-form" id="lookup-form" novalidate onsubmit="handleFormSubmit(event)">
+        <div class="field-group">
+          <label class="field-label" for="student-id-input" id="search-section-label">
+            請輸入學號（9 碼數字，支援全形或半形自動轉換）
+          </label>
+          <div class="input-wrap">
+            <input
+              type="text"
+              id="student-id-input"
+              class="text-input"
+              inputmode="numeric"
+              maxlength="16"
+              autocomplete="off"
+              placeholder="請輸入 9 碼學號"
+              oninput="handleIdInput()"
+            >
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary" id="search-btn">
+          <span>查詢加分明細</span>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+            <path d="M11.5 11.5L14.5 14.5M13 7C13 10.3137 10.3137 13 7 13C3.68629 13 1 10.3137 1 7C1 3.68629 3.68629 1 7 1C10.3137 1 13 3.68629 13 7Z" stroke="currentColor" stroke-width="1.5"/>
+          </svg>
+        </button>
+
+        <button type="button" class="btn btn-secondary" id="clear-btn" onclick="clearLookup()" disabled>
+          <span>清除查詢</span>
+        </button>
+      </form>
+
+      <div class="search-helpers">
+        <span class="label-mono">每週加分均於 LINE 記事本公告，若有疏漏或誤植，請聯繫老師更正</span>
+      </div>
+
+      <!-- Inline Validation / Error Feedback -->
+      <div id="feedback-banner" class="notice-strip is-error is-hidden" role="alert" aria-live="polite">
+        <svg class="notice-icon" width="18" height="18" viewBox="0 0 18 18" fill="none" aria-hidden="true">
+          <circle cx="9" cy="9" r="7.5" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M9 5.25V9.75M9 12.75H9.0075" stroke="currentColor" stroke-width="1.5"/>
+        </svg>
+        <div>
+          <p class="notice-title" id="feedback-title"></p>
+          <p class="notice-desc" id="feedback-desc"></p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Standby View (Shown when no student is currently selected) -->
+    <section id="standby-view" class="result-section" aria-label="查詢說明">
+      <div class="section-head">
+        <h2 class="section-title">使用說明與隱私保護原則</h2>
+        <span class="label-mono label-ascii">READY · STANDBY</span>
+      </div>
+      <div class="standby-grid">
+        <div class="layer guide-step">
+          <span class="step-num">01 / INPUT</span>
+          <strong>輸入個人 9 碼學號</strong>
+          <span class="label-mono">於上方輸入框填寫完整學號並點選「查詢加分明細」。</span>
+        </div>
+        <div class="layer guide-step">
+          <span class="step-num">02 / BREAKDOWN</span>
+          <strong>檢視各次加分與總小計</strong>
+          <span class="label-mono">畫面將顯示您的班級、姓名、9/16 至 12/2 各次實際加分日期與分數，以及目前加分總小計。</span>
+        </div>
+        <div class="layer guide-step">
+          <span class="step-num">03 / PRIVACY</span>
+          <strong>不公開全班名單</strong>
+          <span class="label-mono">本查詢僅採單筆學號精確比對，不提供班級總表、姓名搜尋或自動補全建議，確保同學隱私。</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Result View (Shown after valid lookup) -->
+    <main id="result-view" class="result-section is-hidden" aria-live="polite">
+      <!-- Top Summary Grid -->
+      <div class="summary-grid">
+        <!-- Identity Card -->
+        <div class="layer identity-card card-wrapper">
+          <div class="identity-top">
+            <div>
+              <span class="label-mono label-ascii">STUDENT PROFILE · 個人資料</span>
+              <h2 class="student-name" id="res-name">—</h2>
+            </div>
+            <span class="tag-pill" id="res-status-tag">已核對截至 12/2</span>
+          </div>
+
+          <div class="identity-meta-grid">
+            <div class="meta-item">
+              <span class="label-mono">班級</span>
+              <span class="meta-val" id="res-class">—</span>
+            </div>
+            <div class="meta-item">
+              <span class="label-mono">學號</span>
+              <span class="meta-val" id="res-id">—</span>
+            </div>
+            <div class="meta-item">
+              <span class="label-mono">統計週期</span>
+              <span class="meta-val">9/16–12/2</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI Stack -->
+        <div class="kpi-stack card-wrapper">
+          <div class="layer kpi-tile key-tile">
+            <span class="label-mono label-ascii">TOTAL BONUS · 加分總小計</span>
+            <div class="key-value-row">
+              <span class="key-value" id="res-total">0</span>
+              <span class="key-unit">分</span>
+            </div>
+            <span class="label-mono" id="res-total-caption">共 0 次加分紀錄</span>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Detailed Table -->
+      <div class="detail-grid">
+        <!-- Breakdown Table Panel -->
+        <section class="layer" aria-labelledby="table-heading">
+          <div class="section-head">
+            <div>
+              <h2 class="section-title" id="table-heading">加分明細清單</h2>
+              <span class="label-mono">依 115-1 截至 12/2 統計表排序</span>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table class="carbon-table" id="detail-table">
+              <thead>
+                <tr>
+                  <th scope="col">加分日期</th>
+                  <th scope="col" class="num">單次加分</th>
+                  <th scope="col" class="num">累計小計</th>
+                </tr>
+              </thead>
+              <tbody id="detail-tbody">
+                <!-- Rows injected by JS -->
+              </tbody>
+              <tfoot>
+                <tr>
+                  <td>加分總小計（9/16–12/2）</td>
+                  <td class="num" id="tfoot-count">—</td>
+                  <td class="num" id="tfoot-total">0 分</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <p class="table-note">
+            註：明細僅列示有獲得加分之上課日期（未加分週次已省略），並與課程統計表「小計」欄核對一致；「未定」代表未到課參與討論、尚未繳交心得，該次未計入小計；單週詳細加分項目請以 LINE 記事本每次公告為準。
+          </p>
+
+          <div class="action-bar">
+            <div class="action-btns">
+              <button type="button" class="btn btn-secondary btn-compact" onclick="copySummary()">
+                <span>複製查詢結果</span>
+              </button>
+              <button type="button" class="btn btn-ghost btn-compact" onclick="downloadPersonalCsv()">
+                <span>匯出個人明細 CSV</span>
+              </button>
+            </div>
+            <span id="action-feedback" class="copy-feedback" role="status" aria-live="polite"></span>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <!-- Course Schedule Context (From PDF bottom calendar) -->
+    <section class="schedule-section" aria-labelledby="schedule-heading">
+      <div class="section-head">
+        <div>
+          <h2 class="section-title" id="schedule-heading">115-1 學期週次與統計範圍參考</h2>
+          <span class="label-mono">依課程統計表標註（9/16–12/2 已統計；12/9–1/13 尚未統計）</span>
+        </div>
+      </div>
+
+      <div class="week-strip" id="week-strip">
+        <!-- Weeks injected by JS -->
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="site-footer">
+      <span>資料來源：《115-1創意與創造_視光4B_平時分數加分統計至1202》課程統計表</span>
+      <span>如有分數疑義，請核對 LINE 記事本歷次加分公告並請聯繫老師更正(line ID：yangws99)</span>
+    </footer>
+  </div>
+
+  <api-shim></api-shim>
+
+  <script>
+    const STUDENTS = [
+      { id: `110511123`, cls: `視光六A`, name: `鄭云甄`, dates: [`9/30`, `10/28`, `12/2`], entries: [0.5, 1, 2], total: 3.5 },
+      { id: `112511201`, cls: `視光四B`, name: `陳科憲`, dates: [`9/16`, `9/30`, `10/21`, `12/2`], entries: [0.5, 0.5, 0.5, 2], total: 3.5 },
+      { id: `112511202`, cls: `視光四B`, name: `林思霓`, dates: [`9/16`, `9/30`, `10/28`, `12/2`], entries: [0.5, 0.5, 1, 3], total: 5 },
+      { id: `112511203`, cls: `視光四B`, name: `王筱婷`, dates: [`9/16`, `9/30`, `10/7`, `10/14`, `10/21`, `10/28`, `12/2`], entries: [1, 1.5, 0.5, 0.5, 1.5, 1, null], total: 6 },
+      { id: `112511204`, cls: `視光四B`, name: `劉藎慈`, dates: [`9/16`, `9/23`, `9/30`, `10/28`, `12/2`], entries: [0.5, 1.5, 1.5, 1, 2], total: 6.5 },
+      { id: `112511205`, cls: `視光四B`, name: `王亭雁`, dates: [`9/16`, `9/30`, `10/28`, `12/2`], entries: [0.5, 0.5, 1, 2], total: 4 },
+      { id: `112511207`, cls: `視光四B`, name: `陳垚妘`, dates: [`9/16`, `9/30`, `10/21`, `12/2`], entries: [0.5, 1, 0.5, 3], total: 5 },
+      { id: `112511208`, cls: `視光四B`, name: `林群恩`, dates: [`9/16`, `9/30`, `12/2`], entries: [0.5, 0.5, 2], total: 3 },
+      { id: `112511209`, cls: `視光四B`, name: `郭佑慈`, dates: [`9/16`, `9/30`, `12/2`], entries: [0.5, 0.5, 2], total: 3 },
+      { id: `112511210`, cls: `視光四B`, name: `林亞蓁`, dates: [`9/16`, `9/30`, `10/7`, `12/2`], entries: [0.5, 0.5, 0.5, 2], total: 3.5 },
+      { id: `112511211`, cls: `視光四B`, name: `李偉成`, dates: [`9/16`, `9/30`, `10/7`, `10/21`, `12/2`], entries: [0.5, 0.5, 0.5, 0.5, null], total: 2 },
+      { id: `112511212`, cls: `視光四B`, name: `洪宇翰`, dates: [`9/16`, `9/30`, `10/7`, `10/21`, `12/2`], entries: [0.5, 0.5, 0.5, 0.5, 3], total: 5 },
+      { id: `112511213`, cls: `視光四B`, name: `高梓期`, dates: [`9/16`, `9/30`, `12/2`], entries: [0.5, 0.5, 1], total: 2 },
+      { id: `112511214`, cls: `視光四B`, name: `柯昱辰`, dates: [`9/16`, `9/23`, `9/30`, `10/7`, `10/14`, `10/21`, `10/28`, `11/4`, `12/2`], entries: [0.5, 0.5, 0.5, 0.5, 0.5, 1.5, 1, 1, 2], total: 8 },
+      { id: `112511215`, cls: `視光四B`, name: `吳姵誼`, dates: [`9/16`, `9/30`, `10/7`, `10/14`, `10/21`, `12/2`], entries: [0.5, 1.5, 0.5, 0.5, 1, 3], total: 7 },
+      { id: `112511216`, cls: `視光四B`, name: `王育麒`, dates: [`9/16`, `9/23`, `9/30`, `10/14`, `10/28`, `12/2`], entries: [1, 1, 0.5, 1, 1, 2], total: 6.5 },
+      { id: `112511221`, cls: `視光四B`, name: `洪子喬`, dates: [`9/16`, `9/30`, `10/7`, `12/2`], entries: [0.5, 0.5, 0.5, 2], total: 3.5 },
+      { id: `112511222`, cls: `視光四B`, name: `王品涵`, dates: [`9/16`, `9/30`, `10/14`, `12/2`], entries: [0.5, 1.5, 0.5, null], total: 2.5 },
+      { id: `112511223`, cls: `視光四B`, name: `陳禹潔`, dates: [`9/16`, `9/30`, `10/7`, `10/21`], entries: [0.5, 0.5, 0.5, 0.5], total: 2 },
+      { id: `112511224`, cls: `視光四B`, name: `陳姵羽`, dates: [`9/16`, `9/30`, `10/14`, `10/21`, `11/4`, `12/2`], entries: [0.5, 0.5, 0.5, 0.5, 1, 3], total: 6 },
+      { id: `112511227`, cls: `視光四B`, name: `盧怡瑄`, dates: [`9/16`, `9/23`, `9/30`, `10/14`, `10/21`, `10/28`, `12/2`], entries: [0.5, 1, 1, 1, 1, 1, 2], total: 7.5 },
+      { id: `112511228`, cls: `視光四B`, name: `鄒茹芯`, dates: [`9/16`, `9/30`, `10/7`, `10/21`, `12/2`], entries: [0.5, 0.5, 0.5, 0.5, null], total: 2 },
+      { id: `112511229`, cls: `視光四B`, name: `方思唯`, dates: [`9/16`, `9/30`, `10/7`, `10/21`, `12/2`], entries: [0.5, 0.5, 0.5, 0.5, 3], total: 5 },
+      { id: `112511230`, cls: `視光四B`, name: `康立欣`, dates: [`9/16`, `9/30`, `10/21`, `12/2`], entries: [0.5, 0.5, 0.5, 2], total: 3.5 },
+      { id: `112511231`, cls: `視光四B`, name: `謝苡安`, dates: [`9/16`, `9/30`, `12/2`], entries: [0.5, 1, 2], total: 3.5 },
+      { id: `112511235`, cls: `視光四B`, name: `陳怡蓁`, dates: [`9/16`, `9/30`, `10/21`, `12/2`], entries: [0.5, 0.5, 0.5, 2], total: 3.5 },
+      { id: `112511237`, cls: `視光四B`, name: `陳仕融`, dates: [`9/16`, `9/30`, `10/7`, `10/21`, `10/28`, `12/2`], entries: [0.5, 0.5, 0.5, 0.5, 1, 3], total: 6 },
+      { id: `112511239`, cls: `視光四B`, name: `廖珮汝`, dates: [`9/16`, `9/30`, `12/2`], entries: [0.5, 0.5, 2], total: 3 },
+      { id: `112511240`, cls: `視光四B`, name: `李亞宸`, dates: [`9/16`, `9/30`, `10/21`, `12/2`], entries: [0.5, 0.5, 1, 2], total: 4 },
+      { id: `112511241`, cls: `視光四B`, name: `洪浩睿`, dates: [`9/16`, `9/30`, `10/7`, `10/21`, `12/2`], entries: [0.5, 0.5, 0.5, 0.5, 2], total: 4 },
+      { id: `112511247`, cls: `視光四B`, name: `禹華宥`, dates: [`9/16`, `9/30`, `12/2`], entries: [0.5, 0.5, null], total: 1 },
+      { id: `112511248`, cls: `視光四B`, name: `葉禮瑩`, dates: [`9/16`, `9/30`, `12/2`], entries: [0.5, 0.5, null], total: 1 },
+      { id: `112511249`, cls: `視光四B`, name: `楊世紘`, dates: [`9/16`, `9/30`, `10/21`, `10/28`, `12/2`], entries: [0.5, 1, 1.5, 2, null], total: 5 }
+    ];
+
+    const SEMESTER_WEEKS = [
+      { date: `9/16`, status: `counted`, note: `已納入統計` },
+      { date: `9/23`, status: `counted`, note: `已納入統計` },
+      { date: `9/30`, status: `counted`, note: `已納入統計` },
+      { date: `10/7`, status: `counted`, note: `已納入統計` },
+      { date: `10/14`, status: `counted`, note: `已納入統計` },
+      { date: `10/21`, status: `counted`, note: `已納入統計` },
+      { date: `10/28`, status: `counted`, note: `已納入統計` },
+      { date: `11/4`, status: `counted`, note: `已納入統計` },
+      { date: `11/11`, status: `holiday`, note: `期中考` },
+      { date: `11/18`, status: `counted`, note: `已納入統計` },
+      { date: `11/25`, status: `counted`, note: `已納入統計` },
+      { date: `12/2`, status: `counted`, note: `本次統計截止` },
+      { date: `12/9`, status: `upcoming`, note: `尚未統計` },
+      { date: `12/16`, status: `upcoming`, note: `尚未統計` },
+      { date: `12/23`, status: `upcoming`, note: `尚未統計` },
+      { date: `12/30`, status: `upcoming`, note: `尚未統計` },
+      { date: `1/6`, status: `upcoming`, note: `尚未統計` },
+      { date: `1/13`, status: `upcoming`, note: `期末考（班代加分）` }
+    ];
+
+    const STUDENT_MAP = {};
+    for (let i = 0; i < STUDENTS.length; i += 1) {
+      STUDENT_MAP[STUDENTS[i].id] = STUDENTS[i];
+    }
+
+    // 加分日期：依課程統計表（PDF）逐週核對，每位學生的 dates 與 entries 一一對應。
+    function entryDate(student, idx) {
+      const d = student.dates && student.dates[idx];
+      return d ? `${d}（三）` : `—`;
+    }
+
+    let currentStudent = null;
+
+    function normalizeStudentId(raw) {
+      if (!raw) return ``;
+      let out = ``;
+      const trimmed = String(raw).trim();
+      for (let i = 0; i < trimmed.length; i += 1) {
+        const code = trimmed.charCodeAt(i);
+        if (code >= 65296 && code <= 65305) {
+          out += String.fromCharCode(code - 65248);
+        } else if (!/\s/.test(trimmed[i])) {
+          out += trimmed[i];
+        }
+      }
+      return out;
+    }
+
+    function formatSigned(num) {
+      const t = formatScore(Math.abs(num));
+      return num > 0 ? `+${t}` : num < 0 ? `-${t}` : t;
+    }
+
+    function formatScore(num) {
+      return Number.isInteger(num) ? String(num) : String(Number(num.toFixed(2)));
+    }
+
+    function showFeedback(title, desc) {
+      const banner = document.getElementById(`feedback-banner`);
+      const titleEl = document.getElementById(`feedback-title`);
+      const descEl = document.getElementById(`feedback-desc`);
+      const input = document.getElementById(`student-id-input`);
+      if (banner && titleEl && descEl) {
+        titleEl.textContent = title;
+        descEl.textContent = desc;
+        banner.classList.remove(`is-hidden`);
+      }
+      if (input) input.classList.add(`is-error`);
+    }
+
+    function hideFeedback() {
+      const banner = document.getElementById(`feedback-banner`);
+      const input = document.getElementById(`student-id-input`);
+      if (banner) banner.classList.add(`is-hidden`);
+      if (input) input.classList.remove(`is-error`);
+    }
+
+    function updateClearButtonState() {
+      const input = document.getElementById(`student-id-input`);
+      const clearBtn = document.getElementById(`clear-btn`);
+      if (!clearBtn) return;
+      const hasInput = input && input.value.trim().length > 0;
+      clearBtn.disabled = !(hasInput || currentStudent !== null);
+    }
+
+    function handleIdInput() {
+      hideFeedback();
+      updateClearButtonState();
+    }
+
+    function handleFormSubmit(event) {
+      if (event) event.preventDefault();
+      const input = document.getElementById(`student-id-input`);
+      if (!input) return;
+      const normalized = normalizeStudentId(input.value);
+      input.value = normalized;
+      performLookup(normalized, true);
+    }
+
+    async function persistState(lastStudentId) {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+      try {
+        await window.notebookAppApi.setAppState({
+          lastStudentId: lastStudentId || ``
+        });
+      } catch (err) {
+        // Ignore persistence errors silently in non-shim preview
+      }
+    }
+
+    function performLookup(rawId, shouldPersist) {
+      const id = normalizeStudentId(rawId);
+      const actionFeedback = document.getElementById(`action-feedback`);
+      if (actionFeedback) actionFeedback.textContent = ``;
+
+      if (!id) {
+        showFeedback(
+          `請先輸入學號`,
+          `請在上方欄位輸入 9 碼數字學號，再點選「查詢加分明細」。`
+        );
+        updateClearButtonState();
+        return;
+      }
+
+      if (!/^\d{9}$/.test(id)) {
+        showFeedback(
+          `學號格式不正確`,
+          `目前輸入為「${id}」，課程名單中之學號應為 9 碼數字。請檢查是否多輸入或遺漏字元。`
+        );
+        updateClearButtonState();
+        return;
+      }
+
+      const student = STUDENT_MAP[id];
+      if (!student) {
+        currentStudent = null;
+        toggleViews(false);
+        showFeedback(
+          `查無學號「${id}」之加分資料`,
+          `請確認學號是否輸入正確；若確認為本課程選課學生卻無資料，請聯繫授課教師或核對 LINE 記事本公告。`
+        );
+        updateClearButtonState();
+        if (shouldPersist) persistState(``);
+        return;
+      }
+
+      hideFeedback();
+      currentStudent = student;
+      renderStudentResult(student);
+      toggleViews(true);
+      updateClearButtonState();
+      if (shouldPersist) persistState(student.id);
+    }
+
+    function clearLookup() {
+      const input = document.getElementById(`student-id-input`);
+      const actionFeedback = document.getElementById(`action-feedback`);
+      if (input) {
+        input.value = ``;
+        input.focus();
+      }
+      if (actionFeedback) actionFeedback.textContent = ``;
+      currentStudent = null;
+      hideFeedback();
+      toggleViews(false);
+      updateClearButtonState();
+      persistState(``);
+    }
+
+    function toggleViews(hasResult) {
+      const standby = document.getElementById(`standby-view`);
+      const result = document.getElementById(`result-view`);
+      if (standby) standby.classList.toggle(`is-hidden`, hasResult);
+      if (result) result.classList.toggle(`is-hidden`, !hasResult);
+    }
+
+    function renderStudentResult(student) {
+      const nameEl = document.getElementById(`res-name`);
+      const clsEl = document.getElementById(`res-class`);
+      const idEl = document.getElementById(`res-id`);
+      const statusTag = document.getElementById(`res-status-tag`);
+      const totalEl = document.getElementById(`res-total`);
+      const captionEl = document.getElementById(`res-total-caption`);
+      const tfootCount = document.getElementById(`tfoot-count`);
+      const tfootTotal = document.getElementById(`tfoot-total`);
+
+      if (nameEl) nameEl.textContent = student.name;
+      if (clsEl) clsEl.textContent = student.cls;
+      if (idEl) idEl.textContent = student.id;
+      if (totalEl) totalEl.textContent = formatScore(student.total);
+
+      const count = student.entries.filter(function (v) { return v !== null; }).length;
+      if (statusTag) {
+        statusTag.textContent = count > 0 ? `已核對截至 12/2` : `目前尚無加分紀錄`;
+        statusTag.className = count > 0 ? `tag-pill` : `tag-pill tag-neutral`;
+      }
+      if (captionEl) {
+        captionEl.textContent = `共 ${count} 次加分紀錄（統計區間 9/16–12/2）`;
+      }
+
+      if (tfootCount) tfootCount.textContent = `共 ${count} 筆`;
+      if (tfootTotal) tfootTotal.textContent = `${formatScore(student.total)} 分`;
+
+      renderDetailTable(student);
+    }
+
+    function renderDetailTable(student) {
+      const tbody = document.getElementById(`detail-tbody`);
+      if (!tbody) return;
+
+      if (student.entries.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="3">截至 12/2 尚無加分紀錄（小計為 0 分）</td>
+          </tr>
+        `;
+        return;
+      }
+
+      let running = 0;
+      let html = ``;
+      for (let i = 0; i < student.entries.length; i += 1) {
+        const val = student.entries[i];
+        if (val !== null) running += val;
+        html += `
+          <tr>
+            <td>${entryDate(student, i)}</td>
+            <td class="num">${val === null ? `未定` : formatSigned(val)}</td>
+            <td class="num">${formatScore(running)}</td>
+          </tr>
+        `;
+      }
+      tbody.innerHTML = html;
+    }
+
+    function copySummary() {
+      if (!currentStudent) return;
+      const s = currentStudent;
+      const detailText = s.entries.length > 0
+        ? s.entries.map(function (v, idx) { return `${entryDate(s, idx)} ${v === null ? `未定` : formatSigned(v)}`; }).join(`、`)
+        : `尚無加分紀錄`;
+      const text = `【創意與創造(週三12) 平時加分查詢】\n班級：${s.cls}\n學號：${s.id}\n姓名：${s.name}\n統計區間：9/16 至 12/2\n加分明細：${detailText}\n加分總小計：${formatScore(s.total)} 分`;
+
+      const feedbackEl = document.getElementById(`action-feedback`);
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
+        navigator.clipboard.writeText(text).then(function () {
+          if (feedbackEl) feedbackEl.textContent = `已複製個人查詢結果到剪貼簿`;
+        }).catch(function () {
+          if (feedbackEl) feedbackEl.textContent = `瀏覽器限制剪貼簿權限，請改用匯出 CSV`;
+        });
+      } else if (feedbackEl) {
+        feedbackEl.textContent = `請改用匯出個人明細 CSV 保存紀錄`;
+      }
+    }
+
+    function downloadPersonalCsv() {
+      if (!currentStudent) return;
+      const s = currentStudent;
+      const lines = [`班級,學號,姓名,加分日期,單次加分,累計小計`];
+      if (s.entries.length === 0) {
+        lines.push(`${s.cls},${s.id},${s.name},無紀錄,0,0`);
+      } else {
+        let running = 0;
+        for (let i = 0; i < s.entries.length; i += 1) {
+          if (s.entries[i] !== null) running += s.entries[i];
+          lines.push(`${s.cls},${s.id},${s.name},${entryDate(s, i).replace(/（.*）/, ``)},${s.entries[i] === null ? `未定` : formatScore(s.entries[i])},${formatScore(running)}`);
+        }
+      }
+      lines.push(`${s.cls},${s.id},${s.name},總小計,,${formatScore(s.total)}`);
+      const csvContent = `\uFEFF` + lines.join(`\n`);
+      const filename = `平時加分明細_${s.id}_1202.csv`;
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.triggerFileDownload === `function`) {
+        window.notebookAppApi.triggerFileDownload({
+          content: csvContent,
+          contentType: `text/csv`,
+          encoding: `UTF-8`,
+          filename: filename
+        });
+        const feedbackEl = document.getElementById(`action-feedback`);
+        if (feedbackEl) feedbackEl.textContent = `已開始下載 ${filename}`;
+        return;
+      }
+
+      const blob = new Blob([csvContent], { type: `text/csv;charset=utf-8;` });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement(`a`);
+      link.href = url;
+      link.download = filename;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      const feedbackEl = document.getElementById(`action-feedback`);
+      if (feedbackEl) feedbackEl.textContent = `已下載 ${filename}`;
+    }
+
+    function renderSemesterSchedule() {
+      const strip = document.getElementById(`week-strip`);
+      if (!strip) return;
+      let html = ``;
+      for (let i = 0; i < SEMESTER_WEEKS.length; i += 1) {
+        const w = SEMESTER_WEEKS[i];
+        const statusClass = w.status === `upcoming`
+          ? `is-upcoming`
+          : w.status === `holiday`
+          ? `is-holiday`
+          : ``;
+        html += `
+          <div class="week-cell ${statusClass}">
+            <span class="week-date">${w.date}</span>
+            <span class="week-note">${w.note}</span>
+          </div>
+        `;
+      }
+      strip.innerHTML = html;
+    }
+
+    async function initApp() {
+      renderSemesterSchedule();
+      updateClearButtonState();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && saved.lastStudentId && STUDENT_MAP[saved.lastStudentId]) {
+            const input = document.getElementById(`student-id-input`);
+            if (input) input.value = saved.lastStudentId;
+            performLookup(saved.lastStudentId, false);
+          }
+        } catch (err) {
+          // Proceed with empty state if state restore fails
+        }
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    if (document.readyState === `loading`) {
+      document.addEventListener(`DOMContentLoaded`, initApp);
+    } else {
+      initApp();
+    }
+  </script>
+</body>
+</html>
