@@ -1424,7 +1424,7 @@
       if (!currentStudent) return;
       const s = currentStudent;
       if (s.withdrawn) {
-        const wt = `【創意與創造(週四12) 平時成績查詢】\n班級：${s.cls}\n學號：${s.id}\n姓名：${s.name}\n狀態：停修（不列示成績）`;
+        const wt = `【創意與創造(週三12) 平時成績查詢】\n班級：${s.cls}\n學號：${s.id}\n姓名：${s.name}\n狀態：停修（不列示成績）`;
         const fb = document.getElementById(`action-feedback`);
         if (navigator.clipboard && navigator.clipboard.writeText) { navigator.clipboard.writeText(wt).then(function () { if (fb) fb.textContent = `已複製個人查詢結果到剪貼簿`; }); }
         return;
@@ -1433,7 +1433,7 @@
       const detailText = s.entries.length > 0
         ? s.entries.map(function (v, idx) { return `${entryDate(s, idx)} ${v === null ? `未定` : formatSigned(v)}`; }).join(`、`)
         : `尚無加扣分紀錄`;
-      const text = `【創意與創造(週四12) 平時加扣分查詢】\n班級：${s.cls}\n學號：${s.id}\n姓名：${s.name}\n統計區間：9/16 至 12/30\n加扣分明細：${detailText}\n加扣分總小計：${formatScore(s.total)} 分\n【平時成績試算】基本分 80 ＋ 到勤計分 ${signed(sc.att)}（缺課 ${sc.n} 節，缺曠統計至 12/30）＋ 平時加扣分 ${signed(s.total)} ＝ ${formatScore(sc.final)} 分`;
+      const text = `【創意與創造(週三12) 平時加扣分查詢】\n班級：${s.cls}\n學號：${s.id}\n姓名：${s.name}\n統計區間：9/16 至 12/30\n加扣分明細：${detailText}\n加扣分總小計：${formatScore(s.total)} 分\n【平時成績試算】基本分 80 ＋ 到勤計分 ${signed(sc.att)}（缺課 ${sc.n} 節，缺曠統計至 12/30）＋ 平時加扣分 ${signed(s.total)} ＝ ${formatScore(sc.final)} 分`;
 
       const feedbackEl = document.getElementById(`action-feedback`);
       if (navigator.clipboard && typeof navigator.clipboard.writeText === `function`) {
